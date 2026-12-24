@@ -2,24 +2,32 @@
 
 ## Scenario
 
-Microsoft 365 Copilot answers using grounding data - the files, emails, and Teams messages it can see for the prompting user. Anything Copilot grounded on is, in effect, surfaced to that user. This query lists the resources Copilot accessed across all users in the window, ranked by access count.
+Copilot answers from the files, mail and chats the prompting user can already open. This query ranks the files and sites it read, so you can see which ones feed the most answers and for how many people.
 
-Use it to:
-
-- Find unexpectedly popular grounding sources.
-- Spot files with weak labelling that Copilot is happily reading.
-- Identify oversharing - if a "Confidential" file shows up here for a user who shouldn't have it, the access path is open via Copilot.
+Use it to find unexpectedly popular sources, and to pick which sites to review first for oversharing.
 
 ## Data source
 
-Microsoft Purview unified audit log (`CopilotInteraction`), specifically `AccessedResources`. The query expands the array, filters to file/mail/Teams resource types, and aggregates by resource.
+[`CopilotActivity`](https://learn.microsoft.com/azure/azure-monitor/reference/tables/copilotactivity) in a Microsoft Sentinel workspace, filled by the [Microsoft Copilot data connector](https://learn.microsoft.com/azure/sentinel/data-connectors-reference#microsoft-copilot). The query expands [`AccessedResources`](https://learn.microsoft.com/purview/audit-copilot).
 
-## Output columns
+## Columns returned
 
-`ResourceType`, `ResourceName`, `ResourceUrl`, `SensitivityLabelId`, `AccessCount`, `DistinctUsers`, `LastSeen`.
+`ResourceUrl`, `ResourceName`, `ResourceType`, `SensitivityLabelId`, `AccessCount`, `DistinctUsers`, `LastSeen`.
+
+## Suggested time range
+
+Seven days.
 
 ## Caveats
 
-- `SensitivityLabelId` is the GUID; cross-reference with `Get-Label` (Microsoft Purview compliance PowerShell) or your tenant label catalogue to translate.
-- Resources without sensitivity labels show up as empty `SensitivityLabelId` - those are usually the highest-risk because labelling didn't catch them.
-- Email and Teams resources don't have a meaningful URL; expect those to look bare.
+- Only reads count. Files Copilot created or changed are left out, and so are reads marked as failed.
+- Rows without a `SiteUrl` are dropped, which leaves out resources such as mail that have no address to report.
+- `ResourceType` is usually a file extension such as `docx`. For content outside SharePoint it describes the resource instead.
+- `SensitivityLabelId` is a GUID. Translate it with [`Get-Label`](https://learn.microsoft.com/powershell/module/exchangepowershell/get-label) in Security & Compliance PowerShell. It is empty when the record carries no label.
+- A high count means a file is used often. It does not show that the file is overshared.
+
+## Verification
+
+Checked against the published schema only. It has not been run in a tenant.
+
+[View the query](https://github.com/LukeEvansTech/copilot-kql-library/blob/main/queries/grounding/copilot-accessed-files.kql)

@@ -1,23 +1,30 @@
 # Contributing
 
-Thanks for your interest in contributing to the **PSReddit Project**.
+Thanks for helping with copilot-kql-library. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-Whether it's a bug report, new feature, correction, or additional documentation, your feedback and contributions are appreciated.
+## Reporting a problem
 
-Please read through this document before submitting any issues or pull requests to ensure all the necessary information is provided to effectively respond to your bug report or contribution.
+Open an issue with the query name, the portal you ran it in, and the error or the result you expected. Remove anything that identifies a person, a file or your tenant first.
 
-Please note there is a code of conduct, please follow it in all your interactions with the project.
+If you ran a query in a live tenant and it worked, please say so. That is the evidence this library lacks.
 
-## Reporting Bugs/Feature Requests
+## Adding or changing a query
 
-## Contributing via Pull Requests
+Each query needs:
 
-## Finding contributions to work on
+1. A `.kql` file under `queries/audit/`, `queries/hunting/` or `queries/grounding/`.
+2. A `.md` file with the same name covering the scenario, data source, columns returned, suggested time range and caveats. Link the Microsoft Learn page for the table.
+3. An identical copy of that page under `docs/docs/`, and an entry in `docs/zensical.toml`.
+4. A row in `tests/queries.md` saying whether you ran it in a tenant or checked it against the schema only.
 
-## Code of Conduct
+Then run the check. It needs Python 3.9 or later and nothing else:
 
-This project has a [Code of Conduct](CODE_OF_CONDUCT.md).
+```shell
+python3 tests/check_queries.py
+```
+
+It fails on a table, column or event property that is not in the published schema, and on a missing page or status row. It knows only the columns, properties and KQL words listed at the top of the script. If it rejects a name that Microsoft Learn documents, add the name there. It does not parse KQL, so it cannot prove that a query runs.
 
 ## Licensing
 
-See the [LICENSE](LICENSE.txt) file for our project's licensing.
+Contributions are released under the [MIT licence](../LICENSE).

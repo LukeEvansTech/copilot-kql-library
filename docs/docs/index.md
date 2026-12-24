@@ -1,19 +1,22 @@
 # copilot-kql-library
 
-A curated library of KQL queries for auditing, hunting, and reporting on Microsoft 365 Copilot.
+KQL queries for auditing and hunting Microsoft Copilot activity.
+
+None of them has been run in a live tenant. Every table and column is checked against Microsoft's published schema, and the [status list](https://github.com/LukeEvansTech/copilot-kql-library/blob/main/tests/queries.md) covers each query. Test a query on your own data before you rely on it.
 
 ## What's here
 
-- **Audit queries** - compliance-focused queries against the Microsoft Purview unified audit log.
-- **Hunting queries** - Defender XDR / Sentinel queries for anomalous or risky Copilot use.
-- **Grounding queries** - surface which files, sites, and data Copilot is grounding on.
+- **Audit queries**: who used Copilot, when and where.
+- **Hunting queries**: unusual or risky use.
+- **Grounding queries**: the files and sites Copilot read to build its answers.
 
-Browse the navigation on the left. Source files (`.kql`) live in [`queries/`](https://github.com/LukeEvansTech/copilot-kql-library/tree/main/queries) on GitHub, ready to paste into the relevant portal.
+The `.kql` files are in [`queries/`](https://github.com/LukeEvansTech/copilot-kql-library/tree/main/queries) on GitHub.
 
 ## Where to run them
 
-| Category            | Portal                                                                                        |
-| ------------------- | --------------------------------------------------------------------------------------------- |
-| Audit               | [Microsoft Purview audit log search](https://compliance.microsoft.com/auditlogsearch)         |
-| Hunting             | [Microsoft Defender XDR Advanced Hunting](https://security.microsoft.com/v2/advanced-hunting) |
-| Hunting / Grounding | Microsoft Sentinel (any workspace with the Microsoft 365 connector)                           |
+| Table             | Where to run it                                                                                                                              | What fills it                                           |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `CopilotActivity` | A Microsoft Sentinel workspace: **Logs** in the Azure portal, or **Advanced hunting** in the Defender portal once the workspace is connected | The Microsoft Copilot data connector                    |
+| `CloudAppEvents`  | [Advanced hunting](https://security.microsoft.com/v2/advanced-hunting) in the Defender portal                                                | Defender for Cloud Apps and its Microsoft 365 connector |
+
+The audit search in the Microsoft Purview portal does not take KQL, so these queries will not run there.
