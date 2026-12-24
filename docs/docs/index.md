@@ -6,9 +6,9 @@ None of them has been run in a live tenant. Every table and column is checked ag
 
 ## What's here
 
-- **Audit queries**: who used Copilot, when and where.
-- **Hunting queries**: unusual or risky use.
-- **Grounding queries**: the files and sites Copilot read to build its answers.
+- **Audit queries**: who used Copilot, agents and other AI apps, and what admins changed.
+- **Hunting queries**: jailbreak attempts, prompt injection, new agents and unusual use.
+- **Grounding queries**: the files, sites and web searches behind Copilot's answers.
 
 The `.kql` files are in [`queries/`](https://github.com/LukeEvansTech/copilot-kql-library/tree/main/queries) on GitHub.
 

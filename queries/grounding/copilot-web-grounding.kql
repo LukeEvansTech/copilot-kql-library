@@ -1,0 +1,13 @@
+// Counts interactions in which Copilot searched the public web, by user and app.
+// Table: CopilotActivity (Microsoft Sentinel, Microsoft Copilot data connector)
+
+CopilotActivity
+| where TimeGenerated > ago(7d)
+| where RecordType == "CopilotInteraction"
+| where tostring(LLMEventData.AISystemPlugin) has "BingWebSearch"
+| summarize
+    WebInteractions = count(),
+    WithOtherResources = countif(array_length(LLMEventData.AccessedResources) > 0),
+    LastSeen = max(TimeGenerated)
+    by ActorName, ActorUserId, AppHost
+| order by WebInteractions desc

@@ -1,0 +1,12 @@
+// Counts use of custom-built and third-party AI apps, by app and by user.
+// Table: CopilotActivity (Microsoft Sentinel, Microsoft Copilot data connector)
+
+CopilotActivity
+| where TimeGenerated > ago(30d)
+| where RecordType in ("ConnectedAIAppInteraction", "AIAppInteraction")
+| summarize
+    Interactions = count(),
+    FirstSeen = min(TimeGenerated),
+    LastSeen = max(TimeGenerated)
+    by RecordType, AppIdentity, ActorName, ActorUserId
+| order by Interactions desc

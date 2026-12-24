@@ -50,15 +50,26 @@ Home = "index.md"
 
 [[project.nav]]
 "Audit queries" = [
-  { "Copilot interactions" = "audit/copilot-interactions.md" }
+  { "Copilot interactions" = "audit/copilot-interactions.md" },
+  { "Agent usage" = "audit/copilot-agent-usage.md" },
+  { "Admin changes" = "audit/copilot-admin-changes.md" },
+  { "Other AI app use" = "audit/copilot-other-ai-apps.md" }
 ]
 
 [[project.nav]]
 "Hunting queries" = [
-  { "High-frequency Copilot users" = "hunting/high-frequency-copilot-users.md" }
+  { "High-frequency Copilot users" = "hunting/high-frequency-copilot-users.md" },
+  { "Jailbreak attempts" = "hunting/copilot-jailbreak-attempts.md" },
+  { "Prompt injection in sources" = "hunting/copilot-prompt-injection.md" },
+  { "Jailbreak attempts with a resource read" = "hunting/copilot-jailbreak-with-file-access.md" },
+  { "Newly seen agents" = "hunting/copilot-new-agents.md" }
 ]
 
 [[project.nav]]
 "Grounding queries" = [
-  { "Copilot accessed files" = "grounding/copilot-accessed-files.md" }
+  { "Copilot accessed files" = "grounding/copilot-accessed-files.md" },
+  { "Labelled files" = "grounding/copilot-labelled-files.md" },
+  { "Unlabelled files" = "grounding/copilot-unlabelled-files.md" },
+  { "Refused resources" = "grounding/copilot-blocked-resources.md" },
+  { "Web grounding" = "grounding/copilot-web-grounding.md" }
 ]

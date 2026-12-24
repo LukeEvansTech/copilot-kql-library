@@ -1,0 +1,15 @@
+// Lists the agents people use through Copilot, with user and interaction counts.
+// Table: CopilotActivity (Microsoft Sentinel, Microsoft Copilot data connector)
+
+CopilotActivity
+| where TimeGenerated > ago(30d)
+| where RecordType == "CopilotInteraction"
+| where isnotempty(AgentName) or isnotempty(AgentId)
+| summarize
+    Interactions = count(),
+    Users = dcount(ActorUserId),
+    Apps = make_set(AppHost, 20),
+    FirstSeen = min(TimeGenerated),
+    LastSeen = max(TimeGenerated)
+    by AgentId, AgentName, AppIdentity
+| order by Interactions desc

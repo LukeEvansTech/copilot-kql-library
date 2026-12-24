@@ -1,0 +1,19 @@
+// Finds agents that were first used in the last seven days.
+// Table: CopilotActivity (Microsoft Sentinel, Microsoft Copilot data connector)
+
+let NewWithin = 7d;
+let History = 90d;
+CopilotActivity
+| where TimeGenerated > ago(History)
+| where RecordType == "CopilotInteraction"
+| where isnotempty(AgentName) or isnotempty(AgentId)
+| extend AgentKey = iff(isnotempty(AgentId), AgentId, AgentName)
+| summarize
+    FirstSeen = min(TimeGenerated),
+    Interactions = count(),
+    AgentNames = make_set(AgentName, 10),
+    AppIdentities = make_set(AppIdentity, 10),
+    Users = make_set(ActorName, 50)
+    by AgentKey
+| where FirstSeen > ago(NewWithin)
+| order by FirstSeen desc

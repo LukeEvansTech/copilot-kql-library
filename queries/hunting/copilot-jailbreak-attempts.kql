@@ -1,0 +1,18 @@
+// Finds users whose prompts were flagged as jailbreak attempts.
+// Table: CopilotActivity (Microsoft Sentinel, Microsoft Copilot data connector)
+
+CopilotActivity
+| where TimeGenerated > ago(7d)
+| where RecordType == "CopilotInteraction"
+| mv-expand Message = LLMEventData.Messages
+| where tobool(Message.JailbreakDetected)
+| summarize
+    FlaggedPrompts = count(),
+    FirstFlagged = min(TimeGenerated),
+    LastFlagged = max(TimeGenerated),
+    Apps = make_set(AppHost, 20),
+    Agents = make_set(AgentName, 20),
+    SourceIPs = make_set(SrcIpAddr, 20),
+    RecordIds = make_set(RecordId, 50)
+    by ActorName, ActorUserId
+| order by FlaggedPrompts desc

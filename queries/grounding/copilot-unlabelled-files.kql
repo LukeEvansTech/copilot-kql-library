@@ -1,0 +1,16 @@
+// Ranks the files Copilot read that carry no sensitivity label.
+// Table: CopilotActivity (Microsoft Sentinel, Microsoft Copilot data connector)
+
+CopilotActivity
+| where TimeGenerated > ago(7d)
+| where RecordType == "CopilotInteraction"
+| mv-expand Resource = LLMEventData.AccessedResources
+| extend ResourceUrl = tostring(Resource.SiteUrl)
+| where isnotempty(ResourceUrl) and isempty(tostring(Resource.SensitivityLabelId))
+| where tostring(Resource.Action) =~ "read" and tostring(Resource.Status) !~ "failure"
+| summarize
+    Reads = count(),
+    Users = dcount(ActorUserId),
+    LastSeen = max(TimeGenerated)
+    by ResourceUrl, ResourceName = tostring(Resource.Name), ResourceType = tostring(Resource.Type)
+| order by Users desc, Reads desc

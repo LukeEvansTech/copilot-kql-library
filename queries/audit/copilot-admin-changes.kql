@@ -1,0 +1,23 @@
+// Lists changes to Copilot plugins, promptbooks, workspaces and settings.
+// Table: CopilotActivity (Microsoft Sentinel, Microsoft Copilot data connector)
+
+CopilotActivity
+| where TimeGenerated > ago(30d)
+| where RecordType in (
+    "CreateCopilotPlugin", "UpdateCopilotPlugin", "DeleteCopilotPlugin",
+    "EnableCopilotPlugin", "DisableCopilotPlugin",
+    "CreateCopilotPromptBook", "UpdateCopilotPromptBook", "DeleteCopilotPromptBook",
+    "EnableCopilotPromptBook", "DisableCopilotPromptBook",
+    "CreateCopilotWorkspace", "UpdateCopilotWorkspace", "DeleteCopilotWorkspace",
+    "EnableCopilotWorkspace", "DisableCopilotWorkspace",
+    "UpdateCopilotSettings")
+| project
+    TimeGenerated,
+    RecordType,
+    ActorName,
+    ActorUserType,
+    Workload,
+    SrcIpAddr,
+    ChangedResource = LLMEventData.Resource,
+    RecordId
+| order by TimeGenerated desc
