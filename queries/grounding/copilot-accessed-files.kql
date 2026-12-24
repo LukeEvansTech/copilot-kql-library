@@ -1,32 +1,20 @@
-// copilot-accessed-files.kql
-// Source: Microsoft Purview Unified Audit Log (CopilotInteraction record type)
-// Purpose: Lists every SharePoint/OneDrive file Copilot grounded on, by user, in the last 7 days.
-//          Critical for oversharing analysis: if Copilot can see it, anyone Copilot answers to
-//          can see it via Copilot.
-// Run from: https://compliance.microsoft.com/auditlogsearch
+// Ranks the files and sites Copilot read, by how often and for how many users.
+// Table: CopilotActivity (Microsoft Sentinel, Microsoft Copilot data connector)
 
-AuditLogs
+CopilotActivity
 | where TimeGenerated > ago(7d)
-| where OperationName == "CopilotInteraction"
-| extend AccessedResources = AdditionalDetails.AccessedResources
-| mv-expand AccessedResources
+| where RecordType == "CopilotInteraction"
+| mv-expand Resource = LLMEventData.AccessedResources
 | extend
-    ResourceType   = tostring(AccessedResources.Type),
-    ResourceUrl    = tostring(AccessedResources.Url),
-    ResourceName   = tostring(AccessedResources.Name),
-    SensitivityLabelId = tostring(AccessedResources.SensitivityLabelId)
-| where ResourceType in ("SPOFile", "OneDriveFile", "Email", "TeamsMessage")
-| project
-    TimeGenerated,
-    UserPrincipalName = tostring(InitiatedBy.user.userPrincipalName),
-    AppHost           = tostring(AdditionalDetails.AppHost),
-    ResourceType,
-    ResourceName,
-    ResourceUrl,
-    SensitivityLabelId
+    ResourceUrl = tostring(Resource.SiteUrl),
+    ResourceName = tostring(Resource.Name),
+    ResourceType = tostring(Resource.Type),
+    SensitivityLabelId = tostring(Resource.SensitivityLabelId)
+| where isnotempty(ResourceUrl)
+| where tostring(Resource.Action) =~ "read" and tostring(Resource.Status) !~ "failure"
 | summarize
     AccessCount = count(),
-    DistinctUsers = dcount(UserPrincipalName),
+    DistinctUsers = dcount(ActorUserId),
     LastSeen = max(TimeGenerated)
-    by ResourceType, ResourceName, ResourceUrl, SensitivityLabelId
+    by ResourceUrl, ResourceName, ResourceType, SensitivityLabelId
 | order by AccessCount desc

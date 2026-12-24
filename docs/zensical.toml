@@ -50,7 +50,7 @@ Home = "index.md"
 
 [[project.nav]]
 "Audit queries" = [
-  { "Copilot prompts and responses" = "audit/copilot-prompts-and-responses.md" }
+  { "Copilot interactions" = "audit/copilot-interactions.md" }
 ]
 
 [[project.nav]]

@@ -1,0 +1,18 @@
+// Lists each Copilot interaction: who, when, in which app, with which agent, and how many
+// resources were read. Prompt and response text is not in this table.
+// Table: CopilotActivity (Microsoft Sentinel, Microsoft Copilot data connector)
+
+CopilotActivity
+| where TimeGenerated > ago(7d)
+| where RecordType == "CopilotInteraction"
+| project
+    TimeGenerated,
+    ActorName,
+    AppHost,
+    AppIdentity,
+    AgentName,
+    MessageCount = array_length(LLMEventData.Messages),
+    AccessedResourceCount = array_length(LLMEventData.AccessedResources),
+    SrcIpAddr,
+    RecordId
+| order by TimeGenerated desc
