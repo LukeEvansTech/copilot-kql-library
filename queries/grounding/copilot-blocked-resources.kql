@@ -1,0 +1,24 @@
+// Lists resources a policy blocked or restricted, or that Copilot failed to open.
+// Table: CopilotActivity (Microsoft Sentinel, Microsoft Copilot data connector)
+
+CopilotActivity
+| where TimeGenerated > ago(30d)
+| where RecordType == "CopilotInteraction"
+| mv-expand Resource = LLMEventData.AccessedResources
+| extend
+    Status = tostring(Resource.Status),
+    PolicyDetails = tostring(Resource.PolicyDetails)
+| extend HasPolicy = PolicyDetails !in ("", "[]", "{}")
+| where HasPolicy or Status =~ "failure"
+| project
+    TimeGenerated,
+    ActorName,
+    AppHost,
+    ResourceUrl = tostring(Resource.SiteUrl),
+    ResourceName = tostring(Resource.Name),
+    SensitivityLabelId = tostring(Resource.SensitivityLabelId),
+    Status,
+    HasPolicy,
+    PolicyDetails,
+    RecordId
+| order by TimeGenerated desc

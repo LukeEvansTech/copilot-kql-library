@@ -8,11 +8,11 @@ Each query has a Markdown page beside it covering the scenario, the table it rea
 
 ## Categories
 
-| Folder               | What's in it                                           | Table             |
-| -------------------- | ------------------------------------------------------ | ----------------- |
-| `queries/audit/`     | Who used Copilot, when and where.                      | `CopilotActivity` |
-| `queries/hunting/`   | Unusual or risky use.                                  | `CloudAppEvents`  |
-| `queries/grounding/` | The files and sites Copilot read to build its answers. | `CopilotActivity` |
+| Folder               | What's in it                                                         | Table                               |
+| -------------------- | -------------------------------------------------------------------- | ----------------------------------- |
+| `queries/audit/`     | Who used Copilot, agents and other AI apps, and what admins changed. | `CopilotActivity`                   |
+| `queries/hunting/`   | Jailbreak attempts, prompt injection, new agents and unusual use.    | `CopilotActivity`, `CloudAppEvents` |
+| `queries/grounding/` | The files, sites and web searches behind Copilot's answers.          | `CopilotActivity`                   |
 
 ## Running queries
 

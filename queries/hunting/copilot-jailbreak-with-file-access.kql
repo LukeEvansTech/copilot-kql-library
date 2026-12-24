@@ -1,0 +1,32 @@
+// Finds interactions where a jailbreak attempt was flagged and Copilot also read something.
+// Table: CopilotActivity (Microsoft Sentinel, Microsoft Copilot data connector)
+
+CopilotActivity
+| where TimeGenerated > ago(30d)
+| where RecordType == "CopilotInteraction"
+| where array_length(LLMEventData.AccessedResources) > 0
+| mv-expand Message = LLMEventData.Messages
+| where tobool(Message.JailbreakDetected)
+// Back to one row for each record, so two flagged prompts do not list the files twice.
+| summarize
+    TimeGenerated = take_any(TimeGenerated),
+    ActorName = take_any(ActorName),
+    AppHost = take_any(AppHost),
+    AgentName = take_any(AgentName),
+    SrcIpAddr = take_any(SrcIpAddr),
+    LLMEventData = take_any(LLMEventData)
+    by RecordId
+| mv-expand Resource = LLMEventData.AccessedResources
+| where tostring(Resource.Action) =~ "read" and tostring(Resource.Status) !~ "failure"
+| project
+    TimeGenerated,
+    ActorName,
+    AppHost,
+    AgentName,
+    SrcIpAddr,
+    ResourceUrl = tostring(Resource.SiteUrl),
+    ResourceName = tostring(Resource.Name),
+    ResourceType = tostring(Resource.Type),
+    SensitivityLabelId = tostring(Resource.SensitivityLabelId),
+    RecordId
+| order by TimeGenerated desc

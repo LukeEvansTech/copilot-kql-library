@@ -1,0 +1,24 @@
+// Counts Copilot reads of files that carry a sensitivity label, by label and user.
+// Table: CopilotActivity (Microsoft Sentinel, Microsoft Copilot data connector)
+
+// Replace the sample rows with your own label IDs and names.
+let LabelNames = datatable(SensitivityLabelId: string, LabelName: string) [
+    "00000000-0000-0000-0000-000000000001", "Confidential",
+    "00000000-0000-0000-0000-000000000002", "Highly Confidential"
+];
+CopilotActivity
+| where TimeGenerated > ago(7d)
+| where RecordType == "CopilotInteraction"
+| mv-expand Resource = LLMEventData.AccessedResources
+| extend SensitivityLabelId = tostring(Resource.SensitivityLabelId)
+| where isnotempty(SensitivityLabelId)
+| where tostring(Resource.Action) =~ "read" and tostring(Resource.Status) !~ "failure"
+| summarize
+    Reads = count(),
+    Files = dcount(tostring(Resource.Id)),
+    SampleFiles = make_set(tostring(Resource.Name), 10),
+    LastSeen = max(TimeGenerated)
+    by SensitivityLabelId, ActorName
+| lookup kind=leftouter LabelNames on SensitivityLabelId
+| project LabelName, SensitivityLabelId, ActorName, Reads, Files, SampleFiles, LastSeen
+| order by Reads desc

@@ -1,0 +1,20 @@
+// Finds files and other sources in which a cross-prompt injection attack was detected.
+// Table: CopilotActivity (Microsoft Sentinel, Microsoft Copilot data connector)
+
+CopilotActivity
+| where TimeGenerated > ago(30d)
+| where RecordType == "CopilotInteraction"
+| mv-expand Resource = LLMEventData.AccessedResources
+| where tobool(Resource.XPIADetected)
+| summarize
+    Detections = count(),
+    Users = make_set(ActorName, 50),
+    FirstDetected = min(TimeGenerated),
+    LastDetected = max(TimeGenerated),
+    RecordIds = make_set(RecordId, 50)
+    by
+    ResourceUrl = tostring(Resource.SiteUrl),
+    ResourceName = tostring(Resource.Name),
+    ResourceId = tostring(Resource.Id),
+    ResourceType = tostring(Resource.Type)
+| order by Detections desc
