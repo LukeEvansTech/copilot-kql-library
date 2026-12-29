@@ -23,6 +23,8 @@ Then run the check. It needs Python 3.9 or later and nothing else:
 python3 tests/check_queries.py
 ```
 
+The same check runs on every pull request.
+
 It fails on a table, column or event property that is not in the published schema, and on a missing page or status row. It knows only the columns, properties and KQL words listed at the top of the script. If it rejects a name that Microsoft Learn documents, add the name there. It does not parse KQL, so it cannot prove that a query runs.
 
 ## Licensing

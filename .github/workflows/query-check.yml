@@ -1,0 +1,23 @@
+# Checks every query against the published schema, and that its page, navigation
+# entry and status row exist. It needs no tenant access.
+name: Query Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check queries and pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run the query checker
+        run: python3 tests/check_queries.py
