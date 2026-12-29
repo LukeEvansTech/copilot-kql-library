@@ -12,5 +12,9 @@ CopilotActivity
     Reads = count(),
     Users = dcount(ActorUserId),
     LastSeen = max(TimeGenerated)
-    by ResourceUrl, ResourceName = tostring(Resource.Name), ResourceType = tostring(Resource.Type)
+    by
+    ResourceUrl,
+    ResourceName = tostring(Resource.Name),
+    ResourceId = tostring(Resource.Id),
+    ResourceType = tostring(Resource.Type)
 | order by Users desc, Reads desc

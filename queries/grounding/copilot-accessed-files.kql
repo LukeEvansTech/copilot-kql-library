@@ -8,6 +8,7 @@ CopilotActivity
 | extend
     ResourceUrl = tostring(Resource.SiteUrl),
     ResourceName = tostring(Resource.Name),
+    ResourceId = tostring(Resource.Id),
     ResourceType = tostring(Resource.Type),
     SensitivityLabelId = tostring(Resource.SensitivityLabelId)
 | where isnotempty(ResourceUrl)
@@ -16,5 +17,5 @@ CopilotActivity
     AccessCount = count(),
     DistinctUsers = dcount(ActorUserId),
     LastSeen = max(TimeGenerated)
-    by ResourceUrl, ResourceName, ResourceType, SensitivityLabelId
+    by ResourceUrl, ResourceName, ResourceId, ResourceType, SensitivityLabelId
 | order by AccessCount desc
