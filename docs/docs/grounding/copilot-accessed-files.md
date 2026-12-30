@@ -12,7 +12,7 @@ Use it to find unexpectedly popular sources, and to pick which sites to review f
 
 ## Columns returned
 
-`ResourceUrl`, `ResourceName`, `ResourceType`, `SensitivityLabelId`, `AccessCount`, `DistinctUsers`, `LastSeen`.
+`ResourceUrl`, `ResourceName`, `ResourceId`, `ResourceType`, `SensitivityLabelId`, `AccessCount`, `DistinctUsers`, `LastSeen`.
 
 ## Suggested time range
 
@@ -22,6 +22,7 @@ Seven days.
 
 - Only reads count. Files Copilot created or changed are left out, and so are reads marked as failed.
 - Rows without a `SiteUrl` are dropped, which leaves out resources such as mail that have no address to report.
+- Files with the same name in different folders of a site get a row each, because `ResourceId` differs. Records without an ID are grouped by address, name and type (and label), so such files can still share a row with an empty `ResourceId`.
 - `ResourceType` is usually a file extension such as `docx`. For content outside SharePoint it describes the resource instead.
 - `SensitivityLabelId` is a GUID. Translate it with [`Get-Label`](https://learn.microsoft.com/powershell/module/exchangepowershell/get-label) in Security & Compliance PowerShell. It is empty when the record carries no label.
 - A high count means a file is used often. It does not show that the file is overshared.

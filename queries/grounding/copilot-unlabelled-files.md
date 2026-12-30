@@ -10,7 +10,7 @@ Labels only help Copilot respect your rules if the files have them. This query r
 
 ## Columns returned
 
-`ResourceUrl`, `ResourceName`, `ResourceType`, `Reads`, `Users`, `LastSeen`.
+`ResourceUrl`, `ResourceName`, `ResourceId`, `ResourceType`, `Reads`, `Users`, `LastSeen`.
 
 ## Suggested time range
 
@@ -19,6 +19,7 @@ Seven days.
 ## Caveats
 
 - An empty label ID means the record carries none. Check a few files by hand before you treat the list as fact.
+- Files with the same name in different folders of a site get a row each, because `ResourceId` differs. Records without an ID are grouped by address, name and type, so such files can still share a row with an empty `ResourceId`.
 - Some rows are sites or pages, which do not take a file label. Filter on `ResourceType` to leave them out.
 - It covers only what Copilot read. Unlabelled files it never touched do not appear.
 
